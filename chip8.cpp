@@ -12,16 +12,52 @@ void Chip8::initialize() {
     I      = 0;      // Reset index register
     sp     = 0;      // Reset stack pointer
 
-    // Clear display	
+    // Clear display
+    for (int i = 0; i < 64 * 32; i++) 
+        gfx[i] = 0;
+    
     // Clear stack
+    for (int i = 0; i < 16; i++) 
+        stack[i] = 0;
+    sp = 0;
+
     // Clear registers V0-VF
+    for (int i = 0; i < 16; i++) 
+        V[i] = 0;
+
     // Clear memory
+    for (int i = 0; i < 4096; i++) 
+        memory[i] = 0;
  
     // Load fontset
-    // for(int i = 0; i < 80; ++i)
-    //     memory[i] = chip8_fontset[i];		
+    unsigned char chip8_fontset[80] =
+    { 
+    0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
+    0x20, 0x60, 0x20, 0x20, 0x70, // 1
+    0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
+    0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
+    0x90, 0x90, 0xF0, 0x10, 0x10, // 4
+    0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
+    0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
+    0xF0, 0x10, 0x20, 0x40, 0x40, // 7
+    0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
+    0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
+    0xF0, 0x90, 0xF0, 0x90, 0x90, // A
+    0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
+    0xF0, 0x80, 0x80, 0x80, 0xF0, // C
+    0xE0, 0x90, 0x90, 0x90, 0xE0, // D
+    0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
+    0xF0, 0x80, 0xF0, 0x80, 0x80  // F
+    };
+
+    for(int i = 0; i < 80; ++i)
+        memory[i] = chip8_fontset[i];	
  
     // Reset timers
+    delay_timer = 0;
+    sound_timer = 0;
+
+    drawFlag = true;
 }
 
 void Chip8::loadGame(std::string name) {
@@ -46,8 +82,9 @@ void Chip8::emulateCycle() {
                 break;
 
                 case 0x00EE:
-                    pc = stack[sp - 1];
                     sp--;
+                    pc = stack[sp];
+                    pc += 2;
                 break;
                 
                 default:
@@ -160,6 +197,7 @@ void Chip8::emulateCycle() {
                 case 0x000E:
                     V[0xF] = V[(opcode & 0x0F00) >> 8] & 0x80;
                     V[(opcode & 0x0F00) >> 8] <<= 1;
+                    pc += 2;
                 break;
             }
         break;
@@ -248,7 +286,7 @@ void Chip8::emulateCycle() {
                     }
 
                     if (!key_pressed)
-                        pc -= 2;
+                        return;
 
                     pc += 2;
                 break;
