@@ -1,6 +1,6 @@
-#include <cstdio>
-#include <string>
+#include <iostream>
 #include <random>
+#include <fstream>
 #include "chip8.h"
 
 std::random_device rd;
@@ -60,13 +60,35 @@ void Chip8::initialize() {
     drawFlag = true;
 }
 
-void Chip8::loadGame(std::string name) {
+void Chip8::loadGame(const char* filename) {
+    std::ifstream rom(filename, std::ios::binary | std::ios::ate);
 
+    if (!rom.is_open()) {
+        std::cout << "Failed to open ROM\n";
+        return;
+    }
+
+    std::streamsize size = rom.tellg();
+
+    if (size > 4096 - 0x200) {
+        std::cout << "ROM is too large\n";
+        return;
+    }
+
+    rom.seekg(0, std::ios::beg);
+
+    if (!rom.read(reinterpret_cast<char*>(&memory[0x200]), size)) {
+        std::cout << "Failed to read ROM\n";
+        return;
+    }
+
+    rom.close();
 }
 
 void Chip8::emulateCycle() {
     // fetch instruction at pc and pc + 1 (big endian)
     opcode = (memory[pc] << 8) | memory[pc + 1];
+    // printf("Memory Addr: %04X, Opcode: %04X \n", pc, opcode);
 
     // decode opcode
     switch (opcode & 0xF000)
@@ -79,6 +101,7 @@ void Chip8::emulateCycle() {
                         gfx[i] = 0;
                     }
                     pc += 2;
+                    drawFlag = true;
                 break;
 
                 case 0x00EE:
@@ -224,6 +247,7 @@ void Chip8::emulateCycle() {
         break;
 
         case 0xD000:
+        {
             unsigned short x = V[(opcode & 0x0F00) >> 8];
             unsigned short y = V[(opcode & 0x00F0) >> 4];
             unsigned short height = opcode & 0x000F;
@@ -234,18 +258,18 @@ void Chip8::emulateCycle() {
             for (int i = 0; i < height; i++) {
                 row = memory[I + i];
                 for (int j = 0; j < 8; j++) {
-                    if (row & (0x80 >> j) != 0) {
+                    if ((row & (0x80 >> j)) != 0) {
                         if(gfx[(x + j + ((y + i) * 64))] == 1) {
                             V[0xF] = 1;
                         }
-                        gfx[(x + j + ((y + i) * 64))] ^= 1;
+                        gfx[x + j + ((y + i) * 64)] ^= 1;
                     }
                 }
             }
 
             drawFlag = true;
             pc += 2;
-
+        }
         break;
 
         case 0xE000:
@@ -276,6 +300,7 @@ void Chip8::emulateCycle() {
                 break;
 
                 case 0x000A:
+                {
                     bool key_pressed = false;
                     for (int i = 0; i < 16; i++) {
                         if (key[i] == 1) {
@@ -289,6 +314,7 @@ void Chip8::emulateCycle() {
                         return;
 
                     pc += 2;
+                }
                 break;
 
                 case 0x0015:

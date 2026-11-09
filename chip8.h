@@ -1,5 +1,3 @@
-#include <string>
-
 class Chip8 {
     private:
         unsigned short opcode; // current opcode 2 bytes
@@ -26,7 +24,7 @@ class Chip8 {
         bool drawFlag;
         void emulateCycle();
         void initialize();
-        void loadGame(std::string name);
+        void loadGame(const char* filename);
         void setKeys();
 
         unsigned char gfx[64 * 32]; // 64 x 32 pixel screen (monochrome so each is either 1 or 0)

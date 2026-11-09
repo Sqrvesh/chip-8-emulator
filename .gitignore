@@ -1,0 +1,42 @@
+# Compiled executables
+*.exe
+*.o
+*.obj
+*.dll
+*.a
+
+# Build directories
+build/
+cmake-build-*/
+
+# VS Code
+.vscode/ipch/
+.vscode/*.log
+
+# Debug files
+*.pdb
+*.ilk
+*.out
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+.vscode
+
+sdltest.cpp
+
+*.ch8
+roms
