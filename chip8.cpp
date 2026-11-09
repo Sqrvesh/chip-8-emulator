@@ -218,7 +218,7 @@ void Chip8::emulateCycle() {
                 break;
 
                 case 0x000E:
-                    V[0xF] = V[(opcode & 0x0F00) >> 8] & 0x80;
+                    V[0xF] = (V[(opcode & 0x0F00) >> 8] & 0x80) >> 7;
                     V[(opcode & 0x0F00) >> 8] <<= 1;
                     pc += 2;
                 break;
@@ -338,7 +338,7 @@ void Chip8::emulateCycle() {
                 break;
 
                 case 0x0033:
-                    memory[I] = V[(opcode & 0x0F00) >> 8] % 100;
+                    memory[I] = V[(opcode & 0x0F00) >> 8] / 100;
                     memory[I + 1] = (V[(opcode & 0x0F00) >> 8] / 10) % 10;
                     memory[I + 2] = (V[(opcode & 0x0F00) >> 8] % 100) % 10;
                     pc += 2;
